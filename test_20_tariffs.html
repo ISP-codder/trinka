@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Тест 20 тарифов</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				padding: 20px;
+				max-width: 1200px;
+				margin: 0 auto;
+			}
+			.test-section {
+				margin: 20px 0;
+				padding: 15px;
+				border: 1px solid #ddd;
+				border-radius: 5px;
+			}
+			.success {
+				color: green;
+				font-weight: bold;
+			}
+			.error {
+				color: red;
+				font-weight: bold;
+			}
+			.info {
+				color: blue;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin: 10px 0;
+			}
+			th,
+			td {
+				border: 1px solid #ddd;
+				padding: 8px;
+				text-align: left;
+			}
+			th {
+				background-color: #f5f5f5;
+			}
+			tr:nth-child(even) {
+				background-color: #f9f9f9;
+			}
+			.stats {
+				display: flex;
+				gap: 20px;
+				margin: 20px 0;
+			}
+			.stat-box {
+				padding: 15px;
+				border: 1px solid #ddd;
+				border-radius: 5px;
+				text-align: center;
+				min-width: 150px;
+			}
+			.stat-value {
+				font-size: 24px;
+				font-weight: bold;
+				margin: 10px 0;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Тест 20 тарифов</h1>
+
+		<div class="test-section">
+			<h2>Статистика тарифов</h2>
+			<div class="stats" id="stats"></div>
+		</div>
+
+		<div class="test-section">
+			<h2>Все тарифы (20 шт.)</h2>
+			<table id="tariffs-table">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Оператор</th>
+						<th>Название</th>
+						<th>Цена (₽)</th>
+						<th>Интернет (ГБ)</th>
+						<th>Минуты</th>
+						<th>SMS</th>
+						<th>Популярный</th>
+					</tr>
+				</thead>
+				<tbody id="tariffs-body"></tbody>
+			</table>
+		</div>
+
+		<div class="test-section">
+			<h2>Тест фильтрации</h2>
+			<div id="filter-tests"></div>
+		</div>
+
+		<script>
+			// Данные из script.js
+			const operatorsData = [
+				{ id: 1, name: 'МТС', color: 'red', tariffCount: 4, rating: 4.2 },
+				{
+					id: 2,
+					name: 'Билайн',
+					color: '#ffcc00',
+					tariffCount: 4,
+					rating: 4.0
+				},
+				{
+					id: 3,
+					name: 'МегаФон',
+					color: '#0088cc',
+					tariffCount: 4,
+					rating: 4.3
+				},
+				{ id: 4, name: 'Tele2', color: 'black', tariffCount: 4, rating: 3.9 },
+				{ id: 5, name: 'Yota', color: '#00aaff', tariffCount: 4, rating: 4.1 }
+			]
+
+			const tariffsData = [
+				{
+					id: 1,
+					operatorId: 1,
+					name: 'Мой Smart',
+					price: 400,
+					internet: 15,
+					minutes: 400,
+					sms: 300,
+					popular: true
+				},
+				{
+					id: 2,
+					operatorId: 1,
+					name: 'Мой онлайн',
+					price: 290,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 3,
+					operatorId: 2,
+					name: 'ВСЁ за 350',
+					price: 350,
+					internet: 10,
+					minutes: 300,
+					sms: 0,
+					popular: true
+				},
+				{
+					id: 4,
+					operatorId: 2,
+					name: 'ВСЁ за 500',
+					price: 500,
+					internet: 20,
+					minutes: 500,
+					sms: 0,
+					popular: false
+				},
+				{
+					id: 5,
+					operatorId: 3,
+					name: 'Включайся! Общайся',
+					price: 450,
+					internet: 20,
+					minutes: 500,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 6,
+					operatorId: 3,
+					name: 'Включайся! Смотри',
+					price: 600,
+					internet: 30,
+					minutes: 600,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 7,
+					operatorId: 4,
+					name: 'Мой Tele2',
+					price: 300,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 8,
+					operatorId: 4,
+					name: 'Мой разговор',
+					price: 250,
+					internet: 5,
+					minutes: 400,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 9,
+					operatorId: 5,
+					name: 'На связи',
+					price: 350,
+					internet: 15,
+					minutes: 400,
+					sms: 50,
+					popular: true
+				},
+				{
+					id: 10,
+					operatorId: 5,
+					name: 'Безлимит',
+					price: 700,
+					internet: 999,
+					minutes: 1000,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 11,
+					operatorId: 1,
+					name: 'Мой разговор+',
+					price: 320,
+					internet: 8,
+					minutes: 600,
+					sms: 200,
+					popular: true
+				},
+				{
+					id: 12,
+					operatorId: 1,
+					name: 'Мой интернет',
+					price: 550,
+					internet: 40,
+					minutes: 200,
+					sms: 50,
+					popular: false
+				},
+				{
+					id: 13,
+					operatorId: 2,
+					name: 'ВСЁ за 250',
+					price: 250,
+					internet: 5,
+					minutes: 200,
+					sms: 50,
+					popular: true
+				},
+				{
+					id: 14,
+					operatorId: 2,
+					name: 'ВСЁ за 750',
+					price: 750,
+					internet: 50,
+					minutes: 1000,
+					sms: 200,
+					popular: false
+				},
+				{
+					id: 15,
+					operatorId: 3,
+					name: 'Включайся! Работай',
+					price: 500,
+					internet: 25,
+					minutes: 400,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 16,
+					operatorId: 3,
+					name: 'Включайся! Путешествуй',
+					price: 650,
+					internet: 35,
+					minutes: 700,
+					sms: 150,
+					popular: false
+				},
+				{
+					id: 17,
+					operatorId: 4,
+					name: 'Мой интернет+',
+					price: 350,
+					internet: 20,
+					minutes: 200,
+					sms: 50,
+					popular: true
+				},
+				{
+					id: 18,
+					operatorId: 4,
+					name: 'Мой бизнес',
+					price: 800,
+					internet: 60,
+					minutes: 1500,
+					sms: 300,
+					popular: false
+				},
+				{
+					id: 19,
+					operatorId: 5,
+					name: 'На связи PRO',
+					price: 450,
+					internet: 25,
+					minutes: 600,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 20,
+					operatorId: 5,
+					name: 'Студенческий',
+					price: 200,
+					internet: 10,
+					minutes: 200,
+					sms: 50,
+					popular: true
+				}
+			]
+
+			// Функция для получения имени оператора по ID
+			function getOperatorName(operatorId) {
+				const operator = operatorsData.find(op => op.id === operatorId)
+				return operator ? operator.name : 'Неизвестно'
+			}
+
+			// Отображение статистики
+			function displayStats() {
+				const statsDiv = document.getElementById('stats')
+
+				// Общее количество тарифов
+				const totalTariffs = tariffsData.length
+
+				// Количество тарифов по операторам
+				const tariffsByOperator = {}
+				operatorsData.forEach(op => {
+					tariffsByOperator[op.name] = tariffsData.filter(
+						t => t.operatorId === op.id
+					).length
+				})
+
+				// Диапазон цен
+				const prices = tariffsData.map(t => t.price)
+				const minPrice = Math.min(...prices)
+				const maxPrice = Math.max(...prices)
+				const avgPrice = Math.round(
+					prices.reduce((a, b) => a + b, 0) / prices.length
+				)
+
+				// Популярные тарифы
+				const popularTariffs = tariffsData.filter(t => t.popular).length
+
+				statsDiv.innerHTML = `
+                <div class="stat-box">
+                    <div>Всего тарифов</div>
+                    <div class="stat-value">${totalTariffs}</div>
+                </div>
+                <div class="stat-box">
+                    <div>Цена от/до</div>
+                    <div class="stat-value">${minPrice}-${maxPrice}₽</div>
+                </div>
+                <div class="stat-box">
+                    <div>Средняя цена</div>
+                    <div class="stat-value">${avgPrice}₽</div>
+                </div>
+                <div class="stat-box">
+                    <div>Популярные</div>
+                    <div class="stat-value">${popularTariffs}</div>
+                </div>
+            `
+
+				// Добавляем статистику по операторам
+				let operatorsStats = '<div class="stat-box"><div>По операторам:</div>'
+				operatorsData.forEach(op => {
+					const count = tariffsByOperator[op.name]
+					operatorsStats += `<div>${op.name}: ${count}</div>`
+				})
+				operatorsStats += '</div>'
+				statsDiv.innerHTML += operatorsStats
+			}
+
+			// Отображение таблицы тарифов
+			function displayTariffs() {
+				const tbody = document.getElementById('tariffs-body')
+				tbody.innerHTML = ''
+
+				tariffsData.forEach(tariff => {
+					const operatorName = getOperatorName(tariff.operatorId)
+					const internetText =
+						tariff.internet >= 999 ? 'Безлимит' : `${tariff.internet} ГБ`
+
+					const row = document.createElement('tr')
+					row.innerHTML = `
+                    <td>${tariff.id}</td>
+                    <td>${operatorName}</td>
+                    <td>${tariff.name}</td>
+                    <td>${tariff.price}₽</td>
+                    <td>${internetText}</td>
+                    <td>${tariff.minutes}</td>
+                    <td>${tariff.sms > 0 ? tariff.sms : 'Нет'}</td>
+                    <td>${tariff.popular ? 'Да' : 'Нет'}</td>
+                `
+					tbody.appendChild(row)
+				})
+			}
+
+			// Тестирование фильтрации
+			function testFilters() {
+				const testsDiv = document.getElementById('filter-tests')
+				testsDiv.innerHTML = '<h3>Результаты тестов фильтрации:</h3>'
+
+				// Тест 1: Фильтрация по оператору МТС
+				const mtsTariffs = tariffsData.filter(t => t.operatorId === 1)
+				const mtsTest = mtsTariffs.length === 4 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${mtsTest}">Тест 1: Фильтрация МТС - найдено ${mtsTariffs.length} тарифов (ожидается 4)</p>`
+
+				// Тест 2: Фильтрация по цене до 300₽
+				const cheapTariffs = tariffsData.filter(t => t.price <= 300)
+				const cheapTest = cheapTariffs.length >= 3 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${cheapTest}">Тест 2: Тарифы до 300₽ - найдено ${cheapTariffs.length} тарифов</p>`
+
+				// Тест 3: Фильтрация по интернету 15-30 ГБ
+				const internetTariffs = tariffsData.filter(
+					t => t.internet > 15 && t.internet <= 30
+				)
+				const internetTest = internetTariffs.length >= 3 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${internetTest}">Тест 3: Интернет 15-30 ГБ - найдено ${internetTariffs.length} тарифов</p>`
+
+				// Тест 4: Популярные тарифы
+				const popularTariffs = tariffsData.filter(t => t.popular)
+				const popularTest = popularTariffs.length >= 8 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${popularTest}">Тест 4: Популярные тарифы - найдено ${popularTariffs.length} тарифов</p>`
+
+				// Тест 5: Тарифы с безлимитным интернетом
+				const unlimitedTariffs = tariffsData.filter(t => t.internet >= 999)
+				const unlimitedTest = unlimitedTariffs.length >= 1 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${unlimitedTest}">Тест 5: Безлимитный интернет - найдено ${unlimitedTariffs.length} тарифов</p>`
+
+				// Тест 6: Тарифы с большим пакетом минут (более 500)
+				const manyMinutesTariffs = tariffsData.filter(t => t.minutes > 500)
+				const minutesTest = manyMinutesTariffs.length >= 4 ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${minutesTest}">Тест 6: Более 500 минут - найдено ${manyMinutesTariffs.length} тарифов</p>`
+
+				// Общий результат
+				const allTests = [
+					mtsTest,
+					cheapTest,
+					internetTest,
+					popularTest,
+					unlimitedTest,
+					minutesTest
+				]
+				const passedTests = allTests.filter(test => test === 'success').length
+				const totalTests = allTests.length
+
+				const overallResult = passedTests === totalTests ? 'success' : 'error'
+				testsDiv.innerHTML += `<p class="${overallResult}"><strong>Итог: ${passedTests} из ${totalTests} тестов пройдены успешно</strong></p>`
+			}
+
+			// Инициализация при загрузке страницы
+			window.onload = function () {
+				displayStats()
+				displayTariffs()
+				testFilters()
+
+				console.log('Всего тарифов:', tariffsData.length)
+				console.log(
+					'Операторы:',
+					operatorsData.map(
+						op =>
+							`${op.name}: ${tariffsData.filter(t => t.operatorId === op.id).length} тарифов`
+					)
+				)
+			}
+		</script>
+	</body>
+</html>

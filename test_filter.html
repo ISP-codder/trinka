@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Тест фильтрации</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				padding: 20px;
+			}
+			.test-result {
+				margin: 10px 0;
+				padding: 10px;
+				border: 1px solid #ccc;
+				border-radius: 5px;
+			}
+			.success {
+				background-color: #d4edda;
+				border-color: #c3e6cb;
+				color: #155724;
+			}
+			.error {
+				background-color: #f8d7da;
+				border-color: #f5c6cb;
+				color: #721c24;
+			}
+			.info {
+				background-color: #d1ecf1;
+				border-color: #bee5eb;
+				color: #0c5460;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Тест фильтрации тарифов</h1>
+		<div id="test-results"></div>
+
+		<script>
+			// Копируем данные из script.js для тестирования
+			const operatorsData = [
+				{ id: 1, name: 'МТС', color: 'red', tariffCount: 6, rating: 4.2 },
+				{
+					id: 2,
+					name: 'Билайн',
+					color: '#ffcc00',
+					tariffCount: 5,
+					rating: 4.0
+				},
+				{
+					id: 3,
+					name: 'МегаФон',
+					color: '#0088cc',
+					tariffCount: 7,
+					rating: 4.3
+				},
+				{ id: 4, name: 'Tele2', color: 'black', tariffCount: 5, rating: 3.9 },
+				{ id: 5, name: 'Yota', color: '#00aaff', tariffCount: 4, rating: 4.1 }
+			]
+
+			const tariffsData = [
+				{
+					id: 1,
+					operatorId: 1,
+					name: 'Мой Smart',
+					price: 400,
+					internet: 15,
+					minutes: 400,
+					sms: 300,
+					popular: true
+				},
+				{
+					id: 2,
+					operatorId: 1,
+					name: 'Мой онлайн',
+					price: 290,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 3,
+					operatorId: 2,
+					name: 'ВСЁ за 350',
+					price: 350,
+					internet: 10,
+					minutes: 300,
+					sms: 0,
+					popular: true
+				},
+				{
+					id: 4,
+					operatorId: 2,
+					name: 'ВСЁ за 500',
+					price: 500,
+					internet: 20,
+					minutes: 500,
+					sms: 0,
+					popular: false
+				},
+				{
+					id: 5,
+					operatorId: 3,
+					name: 'Включайся! Общайся',
+					price: 450,
+					internet: 20,
+					minutes: 500,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 6,
+					operatorId: 3,
+					name: 'Включайся! Смотри',
+					price: 600,
+					internet: 30,
+					minutes: 600,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 7,
+					operatorId: 4,
+					name: 'Мой Tele2',
+					price: 300,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 8,
+					operatorId: 4,
+					name: 'Мой разговор',
+					price: 250,
+					internet: 5,
+					minutes: 400,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 9,
+					operatorId: 5,
+					name: 'На связи',
+					price: 350,
+					internet: 15,
+					minutes: 400,
+					sms: 50,
+					popular: true
+				},
+				{
+					id: 10,
+					operatorId: 5,
+					name: 'Безлимит',
+					price: 700,
+					internet: 999,
+					minutes: 1000,
+					sms: 100,
+					popular: false
+				}
+			]
+
+			const testResults = document.getElementById('test-results')
+
+			function addTestResult(message, type = 'info') {
+				const div = document.createElement('div')
+				div.className = `test-result ${type}`
+				div.textContent = message
+				testResults.appendChild(div)
+			}
+
+			// Тест 1: Фильтрация по оператору МТС
+			function testOperatorFilter() {
+				addTestResult('Тест 1: Фильтрация по оператору МТС', 'info')
+
+				// Имитируем выбор оператора МТС
+				const operatorFilter = 'mts'
+				let filteredTariffs = [...tariffsData]
+
+				// Применяем фильтр по оператору (логика из applyFilters)
+				if (operatorFilter !== 'all') {
+					const operatorMap = {
+						mts: 1,
+						beeline: 2,
+						megafon: 3,
+						tele2: 4,
+						yota: 5
+					}
+
+					const operatorId = operatorMap[operatorFilter]
+					if (operatorId) {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.operatorId === operatorId
+						)
+					}
+				}
+
+				// Проверяем результат
+				const expectedCount = 2 // Два тарифа МТС
+				const actualCount = filteredTariffs.length
+
+				if (actualCount === expectedCount) {
+					addTestResult(
+						`✓ Успех: Найдено ${actualCount} тарифов МТС (ожидалось ${expectedCount})`,
+						'success'
+					)
+
+					// Проверяем, что все тарифы действительно от МТС
+					const allMTS = filteredTariffs.every(
+						tariff => tariff.operatorId === 1
+					)
+					if (allMTS) {
+						addTestResult(
+							'✓ Все найденные тарифы принадлежат оператору МТС',
+							'success'
+						)
+					} else {
+						addTestResult(
+							'✗ Ошибка: Не все тарифы принадлежат оператору МТС',
+							'error'
+						)
+					}
+
+					// Выводим найденные тарифы
+					filteredTariffs.forEach(tariff => {
+						addTestResult(`  - ${tariff.name} (${tariff.price}₽)`, 'info')
+					})
+				} else {
+					addTestResult(
+						`✗ Ошибка: Найдено ${actualCount} тарифов, ожидалось ${expectedCount}`,
+						'error'
+					)
+				}
+			}
+
+			// Тест 2: Фильтрация по цене
+			function testPriceFilter() {
+				addTestResult('\nТест 2: Фильтрация по цене (300-500 руб.)', 'info')
+
+				// Имитируем выбор ценового диапазона
+				const priceFilter = '300-500'
+				let filteredTariffs = [...tariffsData]
+
+				// Применяем фильтр по цене (логика из applyFilters)
+				if (priceFilter !== 'all') {
+					if (priceFilter === '0-300') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price <= 300
+						)
+					} else if (priceFilter === '300-500') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 300 && tariff.price <= 500
+						)
+					} else if (priceFilter === '500-800') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 500 && tariff.price <= 800
+						)
+					} else if (priceFilter === '800+') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 800
+						)
+					}
+				}
+
+				// Проверяем результат
+				const expectedCount = 6 // Тарифы в диапазоне 300-500
+				const actualCount = filteredTariffs.length
+
+				if (actualCount === expectedCount) {
+					addTestResult(
+						`✓ Успех: Найдено ${actualCount} тарифов в диапазоне 300-500₽ (ожидалось ${expectedCount})`,
+						'success'
+					)
+
+					// Проверяем, что все тарифы в нужном диапазоне
+					const allInRange = filteredTariffs.every(
+						tariff => tariff.price > 300 && tariff.price <= 500
+					)
+					if (allInRange) {
+						addTestResult(
+							'✓ Все найденные тарифы в диапазоне 300-500₽',
+							'success'
+						)
+					} else {
+						addTestResult(
+							'✗ Ошибка: Не все тарифы в диапазоне 300-500₽',
+							'error'
+						)
+					}
+				} else {
+					addTestResult(
+						`✗ Ошибка: Найдено ${actualCount} тарифов, ожидалось ${expectedCount}`,
+						'error'
+					)
+				}
+			}
+
+			// Тест 3: Комбинированная фильтрация
+			function testCombinedFilter() {
+				addTestResult(
+					'\nТест 3: Комбинированная фильтрация (МТС + цена до 300₽)',
+					'info'
+				)
+
+				// Имитируем выбор оператора МТС и цены до 300
+				const operatorFilter = 'mts'
+				const priceFilter = '0-300'
+				let filteredTariffs = [...tariffsData]
+
+				// Фильтр по оператору
+				if (operatorFilter !== 'all') {
+					const operatorMap = {
+						mts: 1,
+						beeline: 2,
+						megafon: 3,
+						tele2: 4,
+						yota: 5
+					}
+
+					const operatorId = operatorMap[operatorFilter]
+					if (operatorId) {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.operatorId === operatorId
+						)
+					}
+				}
+
+				// Фильтр по цене
+				if (priceFilter !== 'all') {
+					if (priceFilter === '0-300') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price <= 300
+						)
+					} else if (priceFilter === '300-500') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 300 && tariff.price <= 500
+						)
+					} else if (priceFilter === '500-800') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 500 && tariff.price <= 800
+						)
+					} else if (priceFilter === '800+') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 800
+						)
+					}
+				}
+
+				// Проверяем результат
+				const expectedCount = 1 // Один тариф МТС до 300₽
+				const actualCount = filteredTariffs.length
+
+				if (actualCount === expectedCount) {
+					addTestResult(
+						`✓ Успех: Найдено ${actualCount} тарифов МТС до 300₽ (ожидалось ${expectedCount})`,
+						'success'
+					)
+
+					// Проверяем, что это правильный тариф
+					if (filteredTariffs.length > 0) {
+						const tariff = filteredTariffs[0]
+						if (tariff.name === 'Мой онлайн' && tariff.price === 290) {
+							addTestResult(
+								`✓ Найден правильный тариф: ${tariff.name} (${tariff.price}₽)`,
+								'success'
+							)
+						} else {
+							addTestResult(
+								`✗ Ошибка: Найден не тот тариф: ${tariff.name} (${tariff.price}₽)`,
+								'error'
+							)
+						}
+					}
+				} else {
+					addTestResult(
+						`✗ Ошибка: Найдено ${actualCount} тарифов, ожидалось ${expectedCount}`,
+						'error'
+					)
+				}
+			}
+
+			// Тест 4: Фильтрация по интернету
+			function testInternetFilter() {
+				addTestResult('\nТест 4: Фильтрация по интернету (15-30 ГБ)', 'info')
+
+				// Имитируем выбор интернета 15-30 ГБ
+				const internetFilter = '15-30'
+				let filteredTariffs = [...tariffsData]
+
+				// Применяем фильтр по интернету (логика из applyFilters)
+				if (internetFilter !== 'all') {
+					if (internetFilter === '0-5') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet <= 5
+						)
+					} else if (internetFilter === '5-15') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 5 && tariff.internet <= 15
+						)
+					} else if (internetFilter === '15-30') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 15 && tariff.internet <= 30
+						)
+					} else if (internetFilter === '30+') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 30 && tariff.internet < 999
+						)
+					} else if (internetFilter === 'unlimited') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet >= 999
+						)
+					}
+				}
+
+				// Проверяем результат
+				const expectedCount = 3 // Тарифы с интернетом 15-30 ГБ
+				const actualCount = filteredTariffs.length
+
+				if (actualCount === expectedCount) {
+					addTestResult(
+						`✓ Успех: Найдено ${actualCount} тарифов с интернетом 15-30 ГБ (ожидалось ${expectedCount})`,
+						'success'
+					)
+
+					// Проверяем, что все тарифы в нужном диапазоне
+					const allInRange = filteredTariffs.every(
+						tariff => tariff.internet > 15 && tariff.internet <= 30
+					)
+					if (allInRange) {
+						addTestResult(
+							'✓ Все найденные тарифы с интернетом 15-30 ГБ',
+							'success'
+						)
+					} else {
+						addTestResult(
+							'✗ Ошибка: Не все тарифы с интернетом 15-30 ГБ',
+							'error'
+						)
+					}
+				} else {
+					addTestResult(
+						`✗ Ошибка: Найдено ${actualCount} тарифов, ожидалось ${expectedCount}`,
+						'error'
+					)
+				}
+			}
+
+			// Запускаем все тесты
+			addTestResult('Запуск тестов фильтрации...', 'info')
+			testOperatorFilter()
+			testPriceFilter()
+			testCombinedFilter()
+			testInternetFilter()
+			addTestResult('\nТестирование завершено!', 'info')
+		</script>
+	</body>
+</html>

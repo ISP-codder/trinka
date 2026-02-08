@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Тарифы мобильных операторов | Сравнение и подбор</title>
+		<link rel="stylesheet" href="style.css" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet" />
+		<link
+			rel="icon"
+			type="image/x-icon"
+			href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>" />
+	</head>
+	<body>
+		<!-- Шапка сайта -->
+		<header class="header">
+			<div class="container">
+				<div class="header-content">
+					<div class="logo">
+						<i class="fas fa-mobile-alt"></i>
+						<h1>TarifCompare</h1>
+					</div>
+					<nav class="main-nav">
+						<ul class="nav-list">
+							<li><a href="#tariffs" class="nav-link active">Тарифы</a></li>
+							<li><a href="#comparison" class="nav-link">Сравнение</a></li>
+							<li><a href="#operators" class="nav-link">Операторы</a></li>
+							<li><a href="#about" class="nav-link">О проекте</a></li>
+						</ul>
+					</nav>
+					<div class="header-actions">
+						<button class="btn btn-secondary" id="theme-toggle">
+							<i class="fas fa-moon"></i>
+						</button>
+						<button class="btn btn-primary" id="subscribe-btn">
+							Подписаться
+						</button>
+					</div>
+					<button class="mobile-menu-btn" id="mobile-menu-btn">
+						<i class="fas fa-bars"></i>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- Мобильное меню -->
+		<div class="mobile-menu" id="mobile-menu">
+			<div class="mobile-menu-content">
+				<div class="mobile-menu-header">
+					<div class="logo">
+						<i class="fas fa-mobile-alt"></i>
+						<h2>TarifCompare</h2>
+					</div>
+					<button class="mobile-menu-close" id="mobile-menu-close">
+						<i class="fas fa-times"></i>
+					</button>
+				</div>
+				<nav class="mobile-nav">
+					<ul>
+						<li>
+							<a href="#tariffs" class="mobile-nav-link active">Тарифы</a>
+						</li>
+						<li><a href="#comparison" class="mobile-nav-link">Сравнение</a></li>
+						<li><a href="#operators" class="mobile-nav-link">Операторы</a></li>
+						<li><a href="#about" class="mobile-nav-link">О проекте</a></li>
+					</ul>
+				</nav>
+				<div class="mobile-actions">
+					<button class="btn btn-primary btn-block" id="mobile-subscribe-btn">
+						Подписаться
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Основной контент -->
+		<main class="main-content">
+			<div class="container">
+				<!-- Герой-секция -->
+				<section class="hero">
+					<div class="hero-content">
+						<h2 class="hero-title">Найдите идеальный тариф для себя</h2>
+						<p class="hero-subtitle">
+							Сравнивайте предложения ведущих мобильных операторов и выбирайте
+							лучшее
+						</p>
+
+						<!-- Фильтры поиска -->
+						<div class="filters">
+							<div class="filter-group">
+								<label for="operator-filter"
+									><i class="fas fa-sim-card"></i> Оператор</label
+								>
+								<select id="operator-filter" class="filter-select">
+									<option value="all">Все операторы</option>
+									<option value="mts">МТС</option>
+									<option value="beeline">Билайн</option>
+									<option value="megafon">МегаФон</option>
+									<option value="tele2">Tele2</option>
+									<option value="yota">Yota</option>
+								</select>
+							</div>
+
+							<div class="filter-group">
+								<label for="price-filter"
+									><i class="fas fa-ruble-sign"></i> Цена в месяц</label
+								>
+								<select id="price-filter" class="filter-select">
+									<option value="all">Любая</option>
+									<option value="0-300">до 300 руб.</option>
+									<option value="300-500">300-500 руб.</option>
+									<option value="500-800">500-800 руб.</option>
+									<option value="800+">от 800 руб.</option>
+								</select>
+							</div>
+
+							<div class="filter-group">
+								<label for="internet-filter"
+									><i class="fas fa-wifi"></i> Интернет</label
+								>
+								<select id="internet-filter" class="filter-select">
+									<option value="all">Любой</option>
+									<option value="0-5">до 5 ГБ</option>
+									<option value="5-15">5-15 ГБ</option>
+									<option value="15-30">15-30 ГБ</option>
+									<option value="30+">от 30 ГБ</option>
+									<option value="unlimited">Безлимитный</option>
+								</select>
+							</div>
+
+							<button class="btn btn-primary filter-btn" id="apply-filters">
+								<i class="fas fa-search"></i> Найти тарифы
+							</button>
+
+							<button class="btn btn-secondary filter-btn" id="reset-filters">
+								Сбросить
+							</button>
+						</div>
+					</div>
+				</section>
+
+				<!-- Секция с тарифами -->
+				<section class="tariffs-section" id="tariffs">
+					<div class="section-header">
+						<h2 class="section-title">Популярные тарифы</h2>
+						<div class="section-actions">
+							<div class="view-toggle">
+								<button class="view-btn active" id="grid-view">
+									<i class="fas fa-th"></i>
+								</button>
+								<button class="view-btn" id="list-view">
+									<i class="fas fa-list"></i>
+								</button>
+							</div>
+							<button class="btn btn-secondary" id="sort-by-price">
+								<i class="fas fa-sort-amount-down"></i> Сортировать по цене
+							</button>
+						</div>
+					</div>
+
+					<!-- Контейнер для тарифов -->
+					<div class="tariffs-container" id="tariffs-container">
+						<!-- Тарифы будут загружены через JavaScript -->
+					</div>
+
+					<div class="loading" id="loading-indicator">
+						<div class="loading-spinner"></div>
+						<p>Загружаем тарифы...</p>
+					</div>
+				</section>
+
+				<!-- Секция сравнения -->
+				<section class="comparison-section" id="comparison">
+					<div class="section-header">
+						<h2 class="section-title">Сравнение тарифов</h2>
+						<button class="btn btn-secondary" id="clear-comparison">
+							<i class="fas fa-trash"></i> Очистить сравнение
+						</button>
+					</div>
+
+					<div class="comparison-container" id="comparison-container">
+						<div class="comparison-empty" id="comparison-empty">
+							<i class="fas fa-balance-scale"></i>
+							<h3>Добавьте тарифы для сравнения</h3>
+							<p>
+								Нажмите на кнопку "Сравнить" в карточке тарифа, чтобы добавить
+								его в это окно
+							</p>
+						</div>
+						<div
+							class="comparison-table-container"
+							id="comparison-table-container">
+							<!-- Таблица сравнения будет генерироваться через JavaScript -->
+						</div>
+					</div>
+				</section>
+
+				<!-- Секция операторов -->
+				<section class="operators-section" id="operators">
+					<div class="section-header">
+						<h2 class="section-title">Мобильные операторы</h2>
+					</div>
+
+					<div class="operators-container" id="operators-container">
+						<!-- Операторы будут загружены через JavaScript -->
+					</div>
+				</section>
+
+				<!-- Секция о проекте -->
+				<section class="about-section" id="about">
+					<div class="about-content">
+						<h2 class="section-title">О проекте TarifCompare</h2>
+						<div class="about-text">
+							<p>
+								Этот проект создан для помощи пользователям в выборе
+								оптимального мобильного тарифа среди предложений ведущих
+								операторов связи.
+							</p>
+							<p>
+								Наш сервис позволяет сравнивать тарифные планы по ключевым
+								параметрам: цене, объёму интернет-трафика, количеству минут и
+								SMS.
+							</p>
+							<p>В будущем мы планируем добавить:</p>
+							<ul class="features-list">
+								<li>
+									<i class="fas fa-check-circle"></i> Расширенную аналитику
+									использования
+								</li>
+								<li>
+									<i class="fas fa-check-circle"></i> Персонализированные
+									рекомендации
+								</li>
+								<li>
+									<i class="fas fa-check-circle"></i> Отзывы пользователей о
+									тарифах
+								</li>
+								<li>
+									<i class="fas fa-check-circle"></i> Мониторинг акций и
+									спецпредложений
+								</li>
+								<li>
+									<i class="fas fa-check-circle"></i> Интеграцию с API
+									операторов
+								</li>
+								<li>
+									<i class="fas fa-check-circle"></i> Симулятор расходов на
+									связь
+								</li>
+							</ul>
+						</div>
+						<div class="about-stats">
+							<div class="stat">
+								<h3>5</h3>
+								<p>операторов</p>
+							</div>
+							<div class="stat">
+								<h3>25+</h3>
+								<p>тарифных планов</p>
+							</div>
+							<div class="stat">
+								<h3>100%</h3>
+								<p>объективная информация</p>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<!-- Подвал сайта -->
+		<footer class="footer">
+			<div class="container">
+				<div class="footer-content">
+					<div class="footer-info">
+						<div class="logo">
+							<i class="fas fa-mobile-alt"></i>
+							<h2>TarifCompare</h2>
+						</div>
+						<p>
+							Сервис сравнения тарифов мобильных операторов. Все данные
+							актуальны на текущую дату.
+						</p>
+						<div class="social-links">
+							<a href="#" class="social-link"
+								><i class="fab fa-telegram"></i
+							></a>
+							<a href="#" class="social-link"><i class="fab fa-vk"></i></a>
+							<a href="#" class="social-link"><i class="fab fa-github"></i></a>
+						</div>
+					</div>
+
+					<div class="footer-links">
+						<div class="footer-column">
+							<h3>Сервис</h3>
+							<ul>
+								<li><a href="#tariffs">Тарифы</a></li>
+								<li><a href="#comparison">Сравнение</a></li>
+								<li><a href="#operators">Операторы</a></li>
+								<li><a href="#about">О проекте</a></li>
+							</ul>
+						</div>
+
+						<div class="footer-column">
+							<h3>Помощь</h3>
+							<ul>
+								<li><a href="#">FAQ</a></li>
+								<li><a href="#">Как пользоваться</a></li>
+								<li><a href="#">Контакты</a></li>
+							</ul>
+						</div>
+
+						<div class="footer-column">
+							<h3>Планы развития</h3>
+							<ul>
+								<li><a href="#">API для разработчиков</a></li>
+								<li><a href="#">Партнёрская программа</a></li>
+								<li><a href="#">Мобильное приложение</a></li>
+							</ul>
+						</div>
+					</div>
+				</div>
+
+				<div class="footer-bottom">
+					<p>
+						&copy; 2023 TarifCompare. Все права защищены. Данные взяты из
+						открытых источников.
+					</p>
+					<p>
+						Это демо-версия проекта. Для работы с реальными данными потребуется
+						интеграция с API операторов.
+					</p>
+				</div>
+			</div>
+		</footer>
+
+		<!-- Модальное окно подписки -->
+		<div class="modal" id="subscribe-modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3>Подписаться на обновления</h3>
+					<button class="modal-close" id="subscribe-modal-close">
+						<i class="fas fa-times"></i>
+					</button>
+				</div>
+				<div class="modal-body">
+					<p>
+						Укажите ваш email, чтобы получать уведомления о новых тарифах и
+						акциях операторов.
+					</p>
+					<form id="subscribe-form">
+						<div class="form-group">
+							<input
+								type="email"
+								id="subscribe-email"
+								class="form-input"
+								placeholder="Ваш email"
+								required />
+						</div>
+						<div class="form-group">
+							<label class="checkbox-label">
+								<input type="checkbox" id="subscribe-agreement" required />
+								<span>Я согласен на обработку персональных данных</span>
+							</label>
+						</div>
+						<button type="submit" class="btn btn-primary btn-block">
+							Подписаться
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Модальное окно деталей тарифа -->
+		<div class="modal modal-large" id="tariff-details-modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3 id="tariff-details-title">Детали тарифа</h3>
+					<button class="modal-close" id="tariff-details-close">
+						<i class="fas fa-times"></i>
+					</button>
+				</div>
+				<div class="modal-body" id="tariff-details-body">
+					<!-- Контент будет заполнен через JavaScript -->
+				</div>
+			</div>
+		</div>
+
+		<!-- JavaScript файлы -->
+		<script src="script.js"></script>
+	</body>
+</html>

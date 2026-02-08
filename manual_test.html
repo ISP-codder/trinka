@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Ручная проверка фильтрации</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				padding: 20px;
+				max-width: 800px;
+				margin: 0 auto;
+			}
+			.test-section {
+				margin: 20px 0;
+				padding: 15px;
+				border: 1px solid #ddd;
+				border-radius: 5px;
+			}
+			.success {
+				color: green;
+				font-weight: bold;
+			}
+			.error {
+				color: red;
+				font-weight: bold;
+			}
+			button {
+				padding: 8px 16px;
+				margin: 5px;
+				background-color: #007bff;
+				color: white;
+				border: none;
+				border-radius: 4px;
+				cursor: pointer;
+			}
+			button:hover {
+				background-color: #0056b3;
+			}
+			pre {
+				background-color: #f5f5f5;
+				padding: 10px;
+				border-radius: 4px;
+				overflow-x: auto;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Ручная проверка фильтрации тарифов</h1>
+
+		<div class="test-section">
+			<h2>Тест 1: Фильтрация по оператору МТС</h2>
+			<p>Ожидается: показаны только 2 тарифа МТС (Мой Smart и Мой онлайн)</p>
+			<button onclick="testMTS()">Запустить тест</button>
+			<div id="result1"></div>
+		</div>
+
+		<div class="test-section">
+			<h2>Тест 2: Фильтрация по цене 300-500₽</h2>
+			<p>Ожидается: показаны 6 тарифов в диапазоне 300-500₽</p>
+			<button onclick="testPrice()">Запустить тест</button>
+			<div id="result2"></div>
+		</div>
+
+		<div class="test-section">
+			<h2>Тест 3: Комбинированная фильтрация (МТС + до 300₽)</h2>
+			<p>Ожидается: показан 1 тариф МТС до 300₽ (Мой онлайн - 290₽)</p>
+			<button onclick="testCombined()">Запустить тест</button>
+			<div id="result3"></div>
+		</div>
+
+		<div class="test-section">
+			<h2>Тест 4: Фильтрация по интернету 15-30 ГБ</h2>
+			<p>Ожидается: показаны 3 тарифа с интернетом 15-30 ГБ</p>
+			<button onclick="testInternet()">Запустить тест</button>
+			<div id="result4"></div>
+		</div>
+
+		<div class="test-section">
+			<h2>Тест 5: Сброс фильтров</h2>
+			<p>Ожидается: показаны все 10 тарифов</p>
+			<button onclick="testReset()">Запустить тест</button>
+			<div id="result5"></div>
+		</div>
+
+		<script>
+			// Данные для тестирования (копия из script.js)
+			const operatorsData = [
+				{ id: 1, name: 'МТС', color: 'red', tariffCount: 6, rating: 4.2 },
+				{
+					id: 2,
+					name: 'Билайн',
+					color: '#ffcc00',
+					tariffCount: 5,
+					rating: 4.0
+				},
+				{
+					id: 3,
+					name: 'МегаФон',
+					color: '#0088cc',
+					tariffCount: 7,
+					rating: 4.3
+				},
+				{ id: 4, name: 'Tele2', color: 'black', tariffCount: 5, rating: 3.9 },
+				{ id: 5, name: 'Yota', color: '#00aaff', tariffCount: 4, rating: 4.1 }
+			]
+
+			const tariffsData = [
+				{
+					id: 1,
+					operatorId: 1,
+					name: 'Мой Smart',
+					price: 400,
+					internet: 15,
+					minutes: 400,
+					sms: 300,
+					popular: true
+				},
+				{
+					id: 2,
+					operatorId: 1,
+					name: 'Мой онлайн',
+					price: 290,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 3,
+					operatorId: 2,
+					name: 'ВСЁ за 350',
+					price: 350,
+					internet: 10,
+					minutes: 300,
+					sms: 0,
+					popular: true
+				},
+				{
+					id: 4,
+					operatorId: 2,
+					name: 'ВСЁ за 500',
+					price: 500,
+					internet: 20,
+					minutes: 500,
+					sms: 0,
+					popular: false
+				},
+				{
+					id: 5,
+					operatorId: 3,
+					name: 'Включайся! Общайся',
+					price: 450,
+					internet: 20,
+					minutes: 500,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 6,
+					operatorId: 3,
+					name: 'Включайся! Смотри',
+					price: 600,
+					internet: 30,
+					minutes: 600,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 7,
+					operatorId: 4,
+					name: 'Мой Tele2',
+					price: 300,
+					internet: 10,
+					minutes: 300,
+					sms: 100,
+					popular: true
+				},
+				{
+					id: 8,
+					operatorId: 4,
+					name: 'Мой разговор',
+					price: 250,
+					internet: 5,
+					minutes: 400,
+					sms: 100,
+					popular: false
+				},
+				{
+					id: 9,
+					operatorId: 5,
+					name: 'На связи',
+					price: 350,
+					internet: 15,
+					minutes: 400,
+					sms: 50,
+					popular: true
+				},
+				{
+					id: 10,
+					operatorId: 5,
+					name: 'Безлимит',
+					price: 700,
+					internet: 999,
+					minutes: 1000,
+					sms: 100,
+					popular: false
+				}
+			]
+
+			// Функция applyFilters из script.js (исправленная версия)
+			function applyFiltersTest(operatorFilter, priceFilter, internetFilter) {
+				let filteredTariffs = [...tariffsData]
+
+				// Фильтр по оператору
+				if (operatorFilter !== 'all') {
+					const operatorMap = {
+						mts: 1,
+						beeline: 2,
+						megafon: 3,
+						tele2: 4,
+						yota: 5
+					}
+
+					const operatorId = operatorMap[operatorFilter]
+					if (operatorId) {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.operatorId === operatorId
+						)
+					}
+				}
+
+				// Фильтр по цене
+				if (priceFilter !== 'all') {
+					if (priceFilter === '0-300') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price <= 300
+						)
+					} else if (priceFilter === '300-500') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 300 && tariff.price <= 500
+						)
+					} else if (priceFilter === '500-800') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 500 && tariff.price <= 800
+						)
+					} else if (priceFilter === '800+') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.price > 800
+						)
+					}
+				}
+
+				// Фильтр по интернету
+				if (internetFilter !== 'all') {
+					if (internetFilter === '0-5') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet <= 5
+						)
+					} else if (internetFilter === '5-15') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 5 && tariff.internet <= 15
+						)
+					} else if (internetFilter === '15-30') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 15 && tariff.internet <= 30
+						)
+					} else if (internetFilter === '30+') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet > 30 && tariff.internet < 999
+						)
+					} else if (internetFilter === 'unlimited') {
+						filteredTariffs = filteredTariffs.filter(
+							tariff => tariff.internet >= 999
+						)
+					}
+				}
+
+				return filteredTariffs
+			}
+
+			function displayResult(
+				elementId,
+				result,
+				expectedCount,
+				actualCount,
+				tariffs
+			) {
+				const element = document.getElementById(elementId)
+				if (actualCount === expectedCount) {
+					element.innerHTML = `<p class="success">✓ Успех: Найдено ${actualCount} тарифов (ожидалось ${expectedCount})</p>`
+					if (tariffs.length > 0) {
+						let list = '<p>Найденные тарифы:</p><ul>'
+						tariffs.forEach(tariff => {
+							const operator = operatorsData.find(
+								op => op.id === tariff.operatorId
+							)
+							list += `<li>${operator.name} - ${tariff.name} (${tariff.price}₽, ${tariff.internet} ГБ)</li>`
+						})
+						list += '</ul>'
+						element.innerHTML += list
+					}
+				} else {
+					element.innerHTML = `<p class="error">✗ Ошибка: Найдено ${actualCount} тарифов, ожидалось ${expectedCount}</p>`
+					if (tariffs.length > 0) {
+						let list = '<p>Найденные тарифы:</p><ul>'
+						tariffs.forEach(tariff => {
+							const operator = operatorsData.find(
+								op => op.id === tariff.operatorId
+							)
+							list += `<li>${operator.name} - ${tariff.name} (${tariff.price}₽, ${tariff.internet} ГБ)</li>`
+						})
+						list += '</ul>'
+						element.innerHTML += list
+					}
+				}
+			}
+
+			function testMTS() {
+				const filteredTariffs = applyFiltersTest('mts', 'all', 'all')
+				const actualCount = filteredTariffs.length
+				displayResult(
+					'result1',
+					'Фильтрация по оператору МТС',
+					2,
+					actualCount,
+					filteredTariffs
+				)
+			}
+
+			function testPrice() {
+				const filteredTariffs = applyFiltersTest('all', '300-500', 'all')
+				const actualCount = filteredTariffs.length
+				displayResult(
+					'result2',
+					'Фильтрация по цене 300-500₽',
+					6,
+					actualCount,
+					filteredTariffs
+				)
+			}
+
+			function testCombined() {
+				const filteredTariffs = applyFiltersTest('mts', '0-300', 'all')
+				const actualCount = filteredTariffs.length
+				displayResult(
+					'result3',
+					'Комбинированная фильтрация (МТС + до 300₽)',
+					1,
+					actualCount,
+					filteredTariffs
+				)
+			}
+
+			function testInternet() {
+				const filteredTariffs = applyFiltersTest('all', 'all', '15-30')
+				const actualCount = filteredTariffs.length
+				displayResult(
+					'result4',
+					'Фильтрация по интернету 15-30 ГБ',
+					3,
+					actualCount,
+					filteredTariffs
+				)
+			}
+
+			function testReset() {
+				const filteredTariffs = applyFiltersTest('all', 'all', 'all')
+				const actualCount = filteredTariffs.length
+				displayResult(
+					'result5',
+					'Сброс фильтров (все тарифы)',
+					10,
+					actualCount,
+					filteredTariffs
+				)
+			}
+
+			// Автоматически запускаем все тесты при загрузке страницы
+			window.onload = function () {
+				setTimeout(() => {
+					testMTS()
+					testPrice()
+					testCombined()
+					testInternet()
+					testReset()
+				}, 500)
+			}
+		</script>
+	</body>
+</html>
